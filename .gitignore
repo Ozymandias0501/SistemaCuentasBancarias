@@ -1,0 +1,4 @@
+build/
+out/
+*.class
+datos/cuentas_formato_anterior.txt

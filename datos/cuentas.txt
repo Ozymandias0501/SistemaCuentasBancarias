@@ -1,0 +1,2 @@
+# Cuentas v2: TIPO;numero;cedula;nombre;saldo;porcentaje;ultimoPeriodo
+AHORROS;1001;1234567890;Juan Pérez;10500.0;5.0;2025-02
