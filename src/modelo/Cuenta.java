@@ -54,7 +54,7 @@ public abstract class Cuenta implements OperacionesCuenta {
 
     public void setNumero(int numero) {
         if (numero <= 0) {
-            throw new IllegalArgumentException("El numero de cuenta debe ser mayor a cero");
+            throw new IllegalArgumentException("El número de cuenta debe ser mayor a cero");
         }
         this.numero = numero;
     }
@@ -106,7 +106,7 @@ public abstract class Cuenta implements OperacionesCuenta {
 
     private void validarMonto(double monto) throws DepositoInsuficienteException {
         if (!(monto > 0) || Double.isInfinite(monto)) {
-            throw new DepositoInsuficienteException("El monto debe ser un numero mayor a cero");
+            throw new DepositoInsuficienteException("El monto debe ser un número mayor a cero");
         }
     }
 

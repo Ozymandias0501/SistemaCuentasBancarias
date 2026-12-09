@@ -1,4 +1,6 @@
 @echo off
+rem Uso: ejecutar.bat          -> aplicacion de escritorio (Swing)
+rem      ejecutar.bat consola  -> version de consola
 setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
@@ -10,9 +12,11 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if not exist out mkdir out
+set CLASE=app.Main
+if /i "%~1"=="consola" set CLASE=app.MainConsola
 
-javac -encoding UTF-8 -d out src\excepciones\DepositoInsuficienteException.java src\interfaces\OperacionesCuenta.java src\modelo\Titular.java src\modelo\Cuenta.java src\modelo\CuentaAhorro.java src\modelo\CuentaCorriente.java src\servicios\GestorCuentas.java src\app\Consola.java src\app\Main.java
+if not exist out mkdir out
+javac -encoding UTF-8 -sourcepath src -d out src\app\Main.java src\app\MainConsola.java
 if errorlevel 1 (
     echo.
     echo Error de compilacion. Revise los mensajes anteriores.
@@ -20,6 +24,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-java -Dfile.encoding=UTF-8 -cp out app.Main
-pause
+java -Dfile.encoding=UTF-8 -cp out %CLASE%
+if /i "%~1"=="consola" pause
 endlocal

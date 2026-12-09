@@ -24,7 +24,7 @@ public class CuentaAhorro extends Cuenta {
 
     public void setInteres(double interes) {
         if (!porcentajeValido(interes)) {
-            throw new IllegalArgumentException("El interes debe ser mayor a 0 y menor o igual a 100");
+            throw new IllegalArgumentException("El interés debe ser mayor a 0 y menor o igual a 100");
         }
         this.interes = interes;
     }
@@ -36,7 +36,7 @@ public class CuentaAhorro extends Cuenta {
 
     @Override
     public String getEtiquetaPorcentaje() {
-        return "Interes";
+        return "Interés";
     }
 
     @Override

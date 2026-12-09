@@ -102,13 +102,24 @@ public class GestorCuentas {
         return null;
     }
 
+    /** Sugiere el siguiente numero libre: el mayor numero existente mas uno. */
+    public int siguienteNumeroCuenta() {
+        int mayor = 0;
+        for (int i = 0; i < cuentas.size(); i++) {
+            if (cuentas.get(i).getNumero() > mayor) {
+                mayor = cuentas.get(i).getNumero();
+            }
+        }
+        return mayor + 1;
+    }
+
     public void registrar(Cuenta cuenta) {
         if (buscarCuenta(cuenta.getNumero()) != null) {
             throw new IllegalArgumentException("Ya existe la cuenta " + cuenta.getNumero());
         }
         Titular existente = buscarTitular(cuenta.getTitular().getCedula());
         if (existente != null && !existente.getNombre().equals(cuenta.getTitular().getNombre())) {
-            throw new IllegalArgumentException("La cedula " + existente.getCedula()
+            throw new IllegalArgumentException("La cédula " + existente.getCedula()
                     + " ya pertenece a " + existente.getNombre());
         }
         cuentas.add(cuenta);
@@ -151,42 +162,72 @@ public class GestorCuentas {
         return informe.toString();
     }
 
-    public String estadisticas() {
-        int totalAhorros = 0;
-        int totalCorrientes = 0;
-        double saldoAhorros = 0;
-        double saldoCorrientes = 0;
-        ArrayList<String> cedulas = new ArrayList<String>();
-        Cuenta mayor = null;
-        Cuenta menor = null;
+    /** Cuenta las cuentas de un tipo (null = todas). */
+    public int contarCuentas(String tipo) {
+        int total = 0;
         for (int i = 0; i < cuentas.size(); i++) {
-            Cuenta cuenta = cuentas.get(i);
-            if (CuentaAhorro.TIPO.equals(cuenta.getTipo())) {
-                totalAhorros++;
-                saldoAhorros += cuenta.getSaldo();
-            } else {
-                totalCorrientes++;
-                saldoCorrientes += cuenta.getSaldo();
-            }
-            if (!cedulas.contains(cuenta.getTitular().getCedula())) {
-                cedulas.add(cuenta.getTitular().getCedula());
-            }
-            if (mayor == null || cuenta.getSaldo() > mayor.getSaldo()) {
-                mayor = cuenta;
-            }
-            if (menor == null || cuenta.getSaldo() < menor.getSaldo()) {
-                menor = cuenta;
+            if (tipo == null || tipo.equals(cuentas.get(i).getTipo())) {
+                total++;
             }
         }
+        return total;
+    }
+
+    /** Suma los saldos de un tipo de cuenta (null = todas). */
+    public double sumarSaldos(String tipo) {
+        double suma = 0;
+        for (int i = 0; i < cuentas.size(); i++) {
+            if (tipo == null || tipo.equals(cuentas.get(i).getTipo())) {
+                suma += cuentas.get(i).getSaldo();
+            }
+        }
+        return suma;
+    }
+
+    public int contarTitulares() {
+        ArrayList<String> cedulas = new ArrayList<String>();
+        for (int i = 0; i < cuentas.size(); i++) {
+            if (!cedulas.contains(cuentas.get(i).getTitular().getCedula())) {
+                cedulas.add(cuentas.get(i).getTitular().getCedula());
+            }
+        }
+        return cedulas.size();
+    }
+
+    /** Devuelve la cuenta de mayor saldo o null si no hay cuentas. */
+    public Cuenta cuentaMayorSaldo() {
+        Cuenta mayor = null;
+        for (int i = 0; i < cuentas.size(); i++) {
+            if (mayor == null || cuentas.get(i).getSaldo() > mayor.getSaldo()) {
+                mayor = cuentas.get(i);
+            }
+        }
+        return mayor;
+    }
+
+    /** Devuelve la cuenta de menor saldo o null si no hay cuentas. */
+    public Cuenta cuentaMenorSaldo() {
+        Cuenta menor = null;
+        for (int i = 0; i < cuentas.size(); i++) {
+            if (menor == null || cuentas.get(i).getSaldo() < menor.getSaldo()) {
+                menor = cuentas.get(i);
+            }
+        }
+        return menor;
+    }
+
+    public String estadisticas() {
         String sep = System.lineSeparator();
         StringBuilder resumen = new StringBuilder();
-        resumen.append("Titulares: ").append(cedulas.size()).append(sep);
-        resumen.append("Cuentas: ").append(cuentas.size()).append(" (ahorros: ").append(totalAhorros)
-                .append(", corrientes: ").append(totalCorrientes).append(")");
+        resumen.append("Titulares: ").append(contarTitulares()).append(sep);
+        resumen.append("Cuentas: ").append(cuentas.size()).append(" (ahorros: ").append(contarCuentas(CuentaAhorro.TIPO))
+                .append(", corrientes: ").append(contarCuentas(CuentaCorriente.TIPO)).append(")");
         if (!cuentas.isEmpty()) {
-            double total = saldoAhorros + saldoCorrientes;
-            resumen.append(sep).append("Saldo en ahorros: ").append(Cuenta.formatearMonto(saldoAhorros));
-            resumen.append(sep).append("Saldo en corrientes: ").append(Cuenta.formatearMonto(saldoCorrientes));
+            double total = sumarSaldos(null);
+            Cuenta mayor = cuentaMayorSaldo();
+            Cuenta menor = cuentaMenorSaldo();
+            resumen.append(sep).append("Saldo en ahorros: ").append(Cuenta.formatearMonto(sumarSaldos(CuentaAhorro.TIPO)));
+            resumen.append(sep).append("Saldo en corrientes: ").append(Cuenta.formatearMonto(sumarSaldos(CuentaCorriente.TIPO)));
             resumen.append(sep).append("Saldo general: ").append(Cuenta.formatearMonto(total));
             resumen.append(sep).append("Saldo promedio por cuenta: ").append(Cuenta.formatearMonto(total / cuentas.size()));
             resumen.append(sep).append("Mayor saldo: cuenta ").append(mayor.getNumero())

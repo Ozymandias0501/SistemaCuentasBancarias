@@ -29,7 +29,7 @@ public class Titular {
 
     public void setCedula(String cedula) {
         if (!cedulaValida(cedula)) {
-            throw new IllegalArgumentException("La cedula debe tener exactamente 10 digitos numericos");
+            throw new IllegalArgumentException("La cédula debe tener exactamente 10 dígitos numéricos");
         }
         this.cedula = cedula;
     }
